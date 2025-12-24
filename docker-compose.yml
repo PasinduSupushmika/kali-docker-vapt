@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  kali-vapt:
+    build: .
+    container_name: kali-vapt-tools
+    hostname: kali-pentest
+    # Keep container running
+    stdin_open: true
+    tty: true
+    # Network mode - use 'host' for direct network access (Linux only)
+    # For Windows/Mac, use 'bridge' mode
+    network_mode: bridge
+    # Capabilities for network testing
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    # Privileged mode for advanced operations (use with caution)
+    privileged: false
+    # Volume mounts for persistent data
+    volumes:
+      - ./workspace:/root/workspace
+      - ./scans:/root/scans
+      - ./reports:/root/reports
+      - ./exploits:/root/exploits
+    # Environment variables
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+    # Port mappings
+    ports:
+      - "8080:8080"   # Web services
+      - "8443:8443"   # HTTPS services
+      - "4444:4444"   # Metasploit default
+      - "5555:5555"   # Additional service
+    # Restart policy
+    restart: unless-stopped

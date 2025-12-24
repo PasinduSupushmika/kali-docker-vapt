@@ -1,0 +1,29 @@
+{
+  "name": "kali-docker-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for controlling Kali Linux Docker container from Claude Desktop",
+  "type": "module",
+  "main": "mcp-server.js",
+  "bin": {
+    "kali-mcp-server": "./mcp-server.js"
+  },
+  "scripts": {
+    "start": "node mcp-server.js",
+    "test": "node mcp-server.js"
+  },
+  "keywords": [
+    "mcp",
+    "kali-linux",
+    "docker",
+    "vapt",
+    "penetration-testing"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
