@@ -1,0 +1,64 @@
+name: Trivy Security Scan NGINX
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    #using ubuntu 20.04 Focal Fossa scan the Docker image using Trivy#
+    name: Scan NGINX Latest with Trivy
+    runs-on: ubuntu-20.04
+    steps:
+      #Utilize the actions checkout to clone the repository into the runner#
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      #Retrive current date and name the files by date#
+      - name: Set Date
+        id: set-date
+        run: echo "DATE=$(date +'%Y-%m-%d')" >> $GITHUB_ENV
+
+      #Create a directory for storing Trivy scan reports#
+      - name: Create output directory
+        run: mkdir -p "Github Actions/Trivy Automation"
+        
+      #Install Trivy scanner#
+      - name: install Trivy scanner
+        run: |
+          sudo apt-get update
+          sudo apt-get install wget -y
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin v0.57.0
+        
+      #Login to Github Container Registry#
+      - name: Log in to Github Container Registry
+        run: echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+        
+      #DOwnload Trivy vulnerability database#
+      - name: Download Trivy vulnerability database
+        run: trivy image --download-db-only
+
+      #Runs the Trivvy Vulnerability scan on NGINX:latest Docker image and outputs the results in multiple formats#
+      - name: Run Trivy scan on NGINX:latest
+        run: |
+          OUTPUT_FILE="Github Actions/Trivy Automation/trivy-scan-results-${DATE}.json"
+          mkdir -p "Github Actions/Trivy Automation"
+          trivy image --format json --ignore unfixed --vuln-type os, library --severity CRITICAL,HIGH,MEDIUM,LOW -o "$OUTPUT_FILE" nginx:latest
+
+      #Check whether tha scan result exist
+      - name: Verify scan results exist
+        run: ls -1 "Github Actions/Trivy Automation/"
+
+      #Commit the changes to the original directory#
+      - name: Commit scan results to repository
+        run: |
+          git config --global user.name "Github Actions"
+          git config --global user.email "actions@.github.com"
+          git add "Github Actions/Trivy Automation/scan=results=${DATE}.json"
+          git commit -m "Add Trivy scan results (${DATE})"
+          git push origin HEAD:main
+          
